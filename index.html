@@ -308,37 +308,19 @@
       background:#fafafa;
     }
     .role-head{
-      display:flex;
-      justify-content:flex-end;
       margin-bottom:16px;
     }
-    .add-role-btn{
-      height:34px;
-      padding:0 14px;
-      border-radius:6px;
-      border:1px solid #2563eb;
-      color:#2563eb;
-      background:#fff;
-      cursor:pointer;
-      font-size:13px;
-      transition:.2s;
-    }
-    .add-role-btn:hover{
-      background:#eff6ff;
+    .role-title{
+      font-size:16px;
+      font-weight:600;
+      color:#1f2937;
     }
     .role-item-row{
       display:grid;
-      grid-template-columns:1fr 1fr 80px;
+      grid-template-columns:1fr 1fr;
       gap:14px;
       margin-bottom:12px;
       align-items:end;
-    }
-    .del-role{
-      color:#dc2626;
-      cursor:pointer;
-      font-size:13px;
-      text-align:center;
-      line-height:42px;
     }
 
     /* 底部按钮区 */
@@ -448,6 +430,22 @@
           <td>2026-06-06 10:20:35</td>
           <td class="fixed-right"><span class="action-btn">编辑</span><span class="action-btn" onclick="deleteRow(this)">删除</span></td>
         </tr>
+        <tr>
+          <td class="fixed-left">深圳南山分店</td>
+          <td>共享池订单</td><td>日用百货</td><td>维达抽纸</td>
+          <td>12%</td><td>35%</td><td>10%</td><td>9%</td><td>11%</td><td>13%</td><td>10%</td>
+          <td><span class="status">启用中</span></td>
+          <td>2026-06-05 15:22:18</td>
+          <td class="fixed-right"><span class="action-btn">编辑</span><span class="action-btn" onclick="deleteRow(this)">删除</span></td>
+        </tr>
+        <tr>
+          <td class="fixed-left">杭州西湖门店</td>
+          <td>送水订单</td><td>酒水饮料</td><td>怡宝桶装水</td>
+          <td>18%</td><td>28%</td><td>15%</td><td>7%</td><td>9%</td><td>14%</td><td>9%</td>
+          <td><span class="status disabled">已禁用</span></td>
+          <td>2026-06-04 09:18:12</td>
+          <td class="fixed-right"><span class="action-btn">编辑</span><span class="action-btn" onclick="deleteRow(this)">删除</span></td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -458,6 +456,7 @@
       <button class="page-btn">上一页</button>
       <button class="page-btn active">1</button>
       <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
       <button class="page-btn">下一页</button>
     </div>
   </div>
@@ -533,36 +532,50 @@
       <div class="form-item form-full">
         <div class="role-box">
           <div class="role-head">
-            <button class="add-role-btn" onclick="addRoleRow()">+ 添加分佣角色</button>
+            <div class="role-title">分佣角色</div>
           </div>
-          <div id="roleBox">
-            <div class="role-item-row">
-              <div class="form-item">
-                <label>角色名称</label>
-                <input type="text" value="平台" class="role-name" readonly>
-              </div>
-              <div class="form-item">
-                <label>分佣比例(%)</label>
-                <input type="number" class="role-rate" placeholder="0">
-              </div>
-              <div class="del-role" style="visibility:hidden;">删除</div>
+          <!-- 固定7个角色 -->
+          <div class="role-item-row">
+            <div class="form-item">
+              <label>平台</label>
+              <input type="number" class="role-rate" placeholder="0">
             </div>
-            <div class="role-item-row">
-              <div class="form-item">
-                <label>角色名称</label>
-                <input type="text" value="门店" class="role-name" readonly>
-              </div>
-              <div class="form-item">
-                <label>分佣比例(%)</label>
-                <input type="number" class="role-rate" placeholder="0">
-              </div>
-              <div class="del-role" style="visibility:hidden;">删除</div>
+            <div class="form-item">
+              <label>门店</label>
+              <input type="number" class="role-rate" placeholder="0">
             </div>
+          </div>
+          <div class="role-item-row">
+            <div class="form-item">
+              <label>推广运营</label>
+              <input type="number" class="role-rate" placeholder="0">
+            </div>
+            <div class="form-item">
+              <label>省级合伙人</label>
+              <input type="number" class="role-rate" placeholder="0">
+            </div>
+          </div>
+          <div class="role-item-row">
+            <div class="form-item">
+              <label>市级合伙人</label>
+              <input type="number" class="role-rate" placeholder="0">
+            </div>
+            <div class="form-item">
+              <label>县级合伙人</label>
+              <input type="number" class="role-rate" placeholder="0">
+            </div>
+          </div>
+          <div class="role-item-row">
+            <div class="form-item">
+              <label>小区CEO</label>
+              <input type="number" class="role-rate" placeholder="0">
+            </div>
+            <div></div>
           </div>
         </div>
       </div>
 
-      <!-- 状态 移到最后 -->
+      <!-- 规则状态 -->
       <div class="form-item form-full">
         <label>规则状态</label>
         <select id="status">
@@ -588,120 +601,134 @@
   const goodsList = ["农夫山泉 550ml","iPhone 16 Pro","维达抽纸","怡宝桶装水","可口可乐","五粮液"];
   let selectedGoods = [];
 
-  // 搜索
+  // 搜索下拉
   function searchShop() {
     const key = document.getElementById('shopName').value.toLowerCase();
-    renderDropdown(document.getElementById('shopDropdown'), shopList.filter(i=>i.includes(key)), 'shop');
+    renderDropdown(document.getElementById('shopDropdown'), shopList.filter(i => i.includes(key)), 'shop');
   }
   function searchProvince() {
     const key = document.getElementById('province').value.toLowerCase();
-    renderDropdown(document.getElementById('provinceDropdown'), provinceList.filter(i=>i.includes(key)), 'province');
+    renderDropdown(document.getElementById('provinceDropdown'), provinceList.filter(i => i.includes(key)), 'province');
   }
   function searchCity() {
     const key = document.getElementById('city').value.toLowerCase();
-    renderDropdown(document.getElementById('cityDropdown'), cityList.filter(i=>i.includes(key)), 'city');
+    renderDropdown(document.getElementById('cityDropdown'), cityList.filter(i => i.includes(key)), 'city');
   }
   function searchGoods() {
     const key = document.getElementById('goodsSearch').value.toLowerCase();
-    renderDropdown(document.getElementById('goodsDropdown'), goodsList.filter(i=>i.includes(key)), 'goods');
+    renderDropdown(document.getElementById('goodsDropdown'), goodsList.filter(i => i.includes(key)), 'goods');
   }
   function renderDropdown(drop, list, type) {
     if(!list.length) drop.innerHTML = '<div class="dropdown-empty">暂无匹配</div>';
-    else drop.innerHTML = list.map(i=>`<div class="dropdown-item" onclick="selectItem('${type}','${i}')">${i}</div>`).join('');
+    else drop.innerHTML = list.map(i => `<div class="dropdown-item" onclick="selectItem('${type}','${i}')">${i}</div>`).join('');
     drop.style.display = 'block';
   }
   function selectItem(type, val) {
-    if(type==='shop')document.getElementById('shopName').value=val;
-    if(type==='province')document.getElementById('province').value=val;
-    if(type==='city')document.getElementById('city').value=val;
-    if(type==='goods'){if(!selectedGoods.includes(val))selectedGoods.push(val);renderGoodsTag();document.getElementById('goodsSearch').value='';}
-    document.querySelectorAll('.search-dropdown').forEach(e=>e.style.display='none');
+    if(type === 'shop') document.getElementById('shopName').value = val;
+    if(type === 'province') document.getElementById('province').value = val;
+    if(type === 'city') document.getElementById('city').value = val;
+    if(type === 'goods') {
+      if(!selectedGoods.includes(val)) selectedGoods.push(val);
+      renderGoodsTag();
+      document.getElementById('goodsSearch').value = '';
+    }
+    document.querySelectorAll('.search-dropdown').forEach(e => e.style.display = 'none');
   }
   function renderGoodsTag(){
-    document.getElementById('goodsTagWrap').innerHTML = selectedGoods.map(i=>`<div class="tag-item">${i}<span class="tag-close" onclick="removeGoodsTag('${i}')">×</span></div>`).join('');
+    document.getElementById('goodsTagWrap').innerHTML = selectedGoods.map(i => `<div class="tag-item">${i}<span class="tag-close" onclick="removeGoodsTag('${i}')">×</span></div>`).join('');
   }
-  function removeGoodsTag(val){selectedGoods=selectedGoods.filter(i=>i!==val);renderGoodsTag();}
+  function removeGoodsTag(val){
+    selectedGoods = selectedGoods.filter(i => i !== val);
+    renderGoodsTag();
+  }
 
-  // 切换分佣类型
+  // 点击空白关闭下拉
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#shopName,#shopDropdown')) document.getElementById('shopDropdown').style.display = 'none';
+    if(!e.target.closest('#province,#provinceDropdown')) document.getElementById('provinceDropdown').style.display = 'none';
+    if(!e.target.closest('#city,#cityDropdown')) document.getElementById('cityDropdown').style.display = 'none';
+    if(!e.target.closest('#goodsSearch,#goodsDropdown')) document.getElementById('goodsDropdown').style.display = 'none';
+  });
+
+  // 分佣类型切换
   function changeCommissionType(){
     const t = document.getElementById('commissionType').value;
-    document.getElementById('orderSelect').style.display='none';
-    document.getElementById('categorySelect').style.display='none';
-    document.getElementById('goodsSelect').style.display='none';
-    selectedGoods=[];document.getElementById('goodsTagWrap').innerHTML='';
-    if(t==='order')document.getElementById('orderSelect').style.display='block';
-    if(t==='category')document.getElementById('categorySelect').style.display='block';
-    if(t==='goods')document.getElementById('goodsSelect').style.display='block';
+    document.getElementById('orderSelect').style.display = 'none';
+    document.getElementById('categorySelect').style.display = 'none';
+    document.getElementById('goodsSelect').style.display = 'none';
+    selectedGoods = [];
+    document.getElementById('goodsTagWrap').innerHTML = '';
+    if(t === 'order') document.getElementById('orderSelect').style.display = 'block';
+    if(t === 'category') document.getElementById('categorySelect').style.display = 'block';
+    if(t === 'goods') document.getElementById('goodsSelect').style.display = 'block';
   }
 
-  // 分佣角色
-  function addRoleRow(){
-    const row = document.createElement('div');
-    row.className='role-item-row';
-    row.innerHTML=`
-      <div class="form-item"><label>角色名称</label><input type="text" class="role-name" placeholder="请输入角色"></div>
-      <div class="form-item"><label>分佣比例(%)</label><input type="number" class="role-rate" placeholder="0"></div>
-      <div class="del-role" onclick="delRoleRow(this)">删除</div>
-    `;
-    document.getElementById('roleBox').appendChild(row);
-  }
-  function delRoleRow(el){el.closest('.role-item-row').remove();}
-
-  // 弹窗
+  // 弹窗开关
   function openModal(){
-    document.getElementById('modalMask').style.display='flex';
-    document.getElementById('commissionType').value='order';
+    document.getElementById('modalMask').style.display = 'flex';
+    document.getElementById('commissionType').value = 'order';
     changeCommissionType();
   }
   function closeModal(){
-    document.getElementById('modalMask').style.display='none';
-    document.querySelectorAll('.search-dropdown').forEach(e=>e.style.display='none');
+    document.getElementById('modalMask').style.display = 'none';
+    document.querySelectorAll('.search-dropdown').forEach(e => e.style.display = 'none');
   }
 
-  // 保存
+  // 保存数据
   function saveRule(){
-    const shopName = document.getElementById('shopName').value||'未知门店';
-    const province = document.getElementById('province').value||'';
-    const city = document.getElementById('city').value||'';
+    const shopName = document.getElementById('shopName').value || '未知门店';
+    const province = document.getElementById('province').value || '';
+    const city = document.getElementById('city').value || '';
     const commType = document.getElementById('commissionType').value;
     const status = document.getElementById('status').value;
 
-    let orderText='-',categoryText='-',goodsText='-';
-    if(commType==='order')orderText=document.getElementById('orderSelectVal').value;
-    if(commType==='category')categoryText=document.getElementById('categorySelectVal').value;
-    if(commType==='goods')goodsText=selectedGoods.join('、')||'-';
+    let orderText = '-',categoryText = '-',goodsText = '-';
+    if(commType === 'order') orderText = document.getElementById('orderSelectVal').value;
+    if(commType === 'category') categoryText = document.getElementById('categorySelectVal').value;
+    if(commType === 'goods') goodsText = selectedGoods.join('、') || '-';
 
-    let platRate=0,shopRate=0,operRate=0,provRate=0,cityRate=0,countyRate=0,commRate=0;
-    document.querySelectorAll('#roleBox .role-item-row').forEach(row=>{
-      const name=row.querySelector('.role-name').value;
-      const rate=row.querySelector('.role-rate').value||0;
-      switch(name){
-        case'平台':platRate=rate;break;case'门店':shopRate=rate;break;case'推广运营':operRate=rate;break;
-        case'省级':provRate=rate;break;case'城市':cityRate=rate;break;case'县级':countyRate=rate;break;case'小区':commRate=rate;break;
-      }
-    });
+    // 按顺序读取7个角色比例
+    const rateList = document.querySelectorAll('.role-rate');
+    const platRate = rateList[0].value || 0;
+    const shopRate = rateList[1].value || 0;
+    const operRate = rateList[2].value || 0;
+    const provRate = rateList[3].value || 0;
+    const cityRate = rateList[4].value || 0;
+    const countyRate = rateList[5].value || 0;
+    const commRate = rateList[6].value || 0;
 
-    const tr=document.createElement('tr');
-    tr.innerHTML=`
+    const statusHtml = status === '启用' ? '<span class="status">启用中</span>' : '<span class="status disabled">已禁用</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
       <td class="fixed-left">${shopName}</td>
-      <td>${orderText}</td><td>${categoryText}</td><td>${goodsText}</td>
-      <td>${platRate}%</td><td>${shopRate}%</td><td>${operRate}%</td><td>${provRate}%</td><td>${cityRate}%</td><td>${countyRate}%</td><td>${commRate}%</td>
-      <td><span class="status${status==='禁用'?' disabled':''}">${status==='启用'?'启用中':'已禁用'}</span></td>
+      <td>${orderText}</td>
+      <td>${categoryText}</td>
+      <td>${goodsText}</td>
+      <td>${platRate}%</td>
+      <td>${shopRate}%</td>
+      <td>${operRate}%</td>
+      <td>${provRate}%</td>
+      <td>${cityRate}%</td>
+      <td>${countyRate}%</td>
+      <td>${commRate}%</td>
+      <td>${statusHtml}</td>
       <td>${new Date().toLocaleString()}</td>
-      <td class="fixed-right"><span class="action-btn">编辑</span><span class="action-btn" onclick="deleteRow(this)">删除</span></td>
+      <td class="fixed-right">
+        <span class="action-btn">编辑</span>
+        <span class="action-btn" onclick="deleteRow(this)">删除</span>
+      </td>
     `;
     document.getElementById('tableBody').appendChild(tr);
     closeModal();
   }
 
-  function deleteRow(btn){btn.closest('tr').remove();}
-  document.getElementById('modalMask').onclick=e=>{if(e.target===e.currentTarget)closeModal()};
-  document.addEventListener('click',e=>{
-    if(!e.target.closest('#shopName,#shopDropdown'))document.getElementById('shopDropdown').style.display='none';
-    if(!e.target.closest('#province,#provinceDropdown'))document.getElementById('provinceDropdown').style.display='none';
-    if(!e.target.closest('#city,#cityDropdown'))document.getElementById('cityDropdown').style.display='none';
-    if(!e.target.closest('#goodsSearch,#goodsDropdown'))document.getElementById('goodsDropdown').style.display='none';
-  });
+  // 删除表格行
+  function deleteRow(btn){
+    btn.closest('tr').remove();
+  }
+  document.getElementById('modalMask').onclick = e => {
+    if(e.target === e.currentTarget) closeModal();
+  };
 </script>
 </body>
 </html>
