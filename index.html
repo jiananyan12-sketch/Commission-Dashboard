@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>分佣配置后台</title>
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    }
+    body{
+      background:#f5f7fb;
+      padding:16px;
+      color:#333;
+      width:100%;
+      overflow-x:hidden;
+    }
+    .page-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+    .page-title{
+      font-size:22px;
+      font-weight:700;
+    }
+    .btn{
+      height:40px;
+      padding:0 22px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:600;
+      transition:.2s;
+      white-space:nowrap;
+    }
+    .btn-primary{
+      background:#2563eb;color:#fff;
+    }
+    .btn-primary:hover{background:#1d4ed8;}
+    .btn-default{
+      background:#f3f4f6;color:#333;
+    }
+    .btn-default:hover{background:#e5e7eb;}
+
+    .card{
+      background:#fff;
+      border-radius:14px;
+      padding:16px;
+      box-shadow:0 2px 12px rgba(0,0,0,.06);
+      width:100%;
+    }
+    .table-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+      flex-wrap:wrap;gap:12px;
+    }
+    .card-title{font-size:18px;font-weight:600;}
+
+    .search-box{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:20px;
+      align-items:center;
+      width:100%;
+    }
+    .search-box input,.search-box select{
+      height:40px;
+      border:1px solid #dcdfe6;
+      border-radius:8px;
+      padding:0 12px;
+      font-size:14px;
+      min-width:130px;
+      flex:1;
+    }
+    .search-box input{min-width:180px;}
+
+    .table-wrapper{
+      width:100%;
+      overflow-x:auto;
+      position:relative;
+      -webkit-overflow-scrolling:touch;
+    }
+    .table-wrapper::-webkit-scrollbar{height:6px;}
+    .table-wrapper::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px;}
+
+    table{
+      width:100%;
+      table-layout:fixed;
+      min-width:max-content;
+      border-collapse:separate;
+      border-spacing:0;
+    }
+    table th{
+      background:#f3f4f6;
+      color:#374151;
+      font-weight:600;
+    }
+    table th,table td{
+      border:1px solid #ebeef5;
+      padding:12px 6px;
+      text-align:center;
+      font-size:14px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    th.fixed-left,td.fixed-left{
+      position:sticky;
+      left:0;
+      background:#fff;
+      z-index:2;
+      box-shadow:2px 0 3px rgba(0,0,0,0.08);
+      width:14%;
+      min-width:140px;
+      max-width:220px;
+    }
+    th.fixed-left{background:#f3f4f6;}
+
+    th.fixed-right,td.fixed-right{
+      position:sticky;
+      right:0;
+      background:#fff;
+      z-index:2;
+      box-shadow:-2px 0 3px rgba(0,0,0,0.08);
+      width:9%;
+      min-width:100px;
+      max-width:130px;
+    }
+    th.fixed-right{background:#f3f4f6;}
+
+    table th:not(.fixed-left):not(.fixed-right),
+    table td:not(.fixed-left):not(.fixed-right){
+      width:auto;
+      min-width:95px;
+    }
+
+    .status{
+      display:inline-block;
+      padding:4px 8px;
+      border-radius:20px;
+      font-size:12px;
+      background:#dcfce7;
+      color:#15803d;
+      white-space:nowrap;
+    }
+    .status.disabled{
+      background:#fef2f2;
+      color:#dc2626;
+    }
+    .action-btn{
+      color:#2563eb;
+      cursor:pointer;
+      margin:0 3px;
+      font-size:14px;
+    }
+    .action-btn:hover{text-decoration:underline;}
+
+    /* ========== 弹窗全局样式 ========== */
+    .modal-mask{
+      position:fixed;
+      left:0;
+      top:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:999;
+    }
+    .modal{
+      width:94%;
+      max-width:800px;
+      background:#fff;
+      border-radius:16px;
+      padding:24px;
+      max-height:92vh;
+      overflow-y:auto;
+    }
+    .modal-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+    }
+    .modal-title{
+      font-size:20px;
+      font-weight:700;
+      color:#1f2937;
+    }
+    .close-btn{
+      font-size:24px;
+      cursor:pointer;
+      color:#9ca3af;
+      line-height:1;
+    }
+    .close-btn:hover{color:#374151;}
+
+    /* 表单整体网格 */
+    .form-container{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    /* 通栏表单项 */
+    .form-full{
+      grid-column: 1 / -1;
+    }
+    /* 单个表单项 */
+    .form-item{
+      display:flex;
+      flex-direction:column;
+      position:relative;
+    }
+    .form-item label{
+      margin-bottom:6px;
+      font-size:14px;
+      font-weight:500;
+      color:#4b5563;
+    }
+    .form-item input,.form-item select{
+      height:42px;
+      border:1px solid #d1d5db;
+      border-radius:8px;
+      padding:0 12px;
+      font-size:14px;
+      background:#fff;
+      transition:border-color .2s;
+    }
+    .form-item input:focus,.form-item select:focus{
+      outline:none;
+      border-color:#2563eb;
+    }
+
+    /* 搜索下拉框 */
+    .search-dropdown{
+      position:absolute;
+      left:0;
+      right:0;
+      top:44px;
+      background:#fff;
+      border:1px solid #d1d5db;
+      border-radius:8px;
+      max-height:200px;
+      overflow-y:auto;
+      z-index:10;
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+      display:none;
+    }
+    .dropdown-item{
+      padding:10px 12px;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .dropdown-item:hover{background:#f9fafb;}
+    .dropdown-empty{
+      padding:12px;
+      color:#9ca3af;
+      text-align:center;
+      font-size:14px;
+    }
+
+    /* 商品多选标签 */
+    .tag-wrap{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      padding:10px;
+      border:1px solid #d1d5db;
+      border-radius:8px;
+      min-height:42px;
+      margin-top:8px;
+    }
+    .tag-item{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      background:#eff6ff;
+      color:#2563eb;
+      border-radius:6px;
+      font-size:13px;
+    }
+    .tag-close{
+      cursor:pointer;
+      font-weight:bold;
+      font-size:16px;
+      line-height:1;
+    }
+
+    /* 分佣角色区域 */
+    .role-box{
+      border:1px solid #ebeef5;
+      border-radius:10px;
+      padding:16px;
+      background:#fafafa;
+    }
+    .role-head{
+      display:flex;
+      justify-content:flex-end;
+      margin-bottom:16px;
+    }
+    .add-role-btn{
+      height:34px;
+      padding:0 14px;
+      border-radius:6px;
+      border:1px solid #2563eb;
+      color:#2563eb;
+      background:#fff;
+      cursor:pointer;
+      font-size:13px;
+      transition:.2s;
+    }
+    .add-role-btn:hover{
+      background:#eff6ff;
+    }
+    .role-item-row{
+      display:grid;
+      grid-template-columns:1fr 1fr 80px;
+      gap:14px;
+      margin-bottom:12px;
+      align-items:end;
+    }
+    .del-role{
+      color:#dc2626;
+      cursor:pointer;
+      font-size:13px;
+      text-align:center;
+      line-height:42px;
+    }
+
+    /* 底部按钮区 */
+    .modal-footer{
+      margin-top:24px;
+      display:flex;
+      justify-content:flex-end;
+      gap:12px;
+    }
+
+    /* 分页样式 */
+    .pagination{
+      margin-top:20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+    .pagination-info{font-size:14px;color:#666;}
+    .pagination-pages{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .page-btn{
+      min-width:36px;
+      height:36px;
+      padding:0 12px;
+      border:1px solid #dcdfe6;
+      background:#fff;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .page-btn:hover{border-color:#2563eb;color:#2563eb;}
+    .page-btn.active{
+      background:#2563eb;
+      color:#fff;
+      border-color:#2563eb;
+    }
+
+    /* ========== 响应式适配 ========== */
+    @media(max-width:768px){
+      body{padding:10px;}
+      .modal{padding:16px;}
+      .form-container{
+        grid-template-columns:1fr;
+      }
+      .search-box{flex-direction:column;align-items:stretch;}
+      .role-item-row{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page-header">
+  <div class="page-title">分佣配置后台</div>
+</div>
+
+<div class="card">
+  <div class="table-header">
+    <div class="card-title">分佣规则列表</div>
+    <button class="btn btn-primary" onclick="openModal()">+ 新增规则</button>
+  </div>
+
+  <div class="search-box">
+    <input type="text" placeholder="搜索门店、订单类型、商品">
+    <select><option>全部订单类型</option><option>零售店铺订单</option></select>
+    <select><option>全部商品类型</option><option>酒水饮料</option></select>
+    <select><option>全部商品</option><option>农夫山泉</option></select>
+    <select><option>全部省份</option><option>广东省</option></select>
+    <select><option>全部城市</option><option>广州市</option></select>
+    <select><option>全部状态</option><option>启用</option></select>
+    <button class="btn btn-primary">查询</button>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th class="fixed-left">门店名称</th>
+          <th>订单类型</th>
+          <th>商品类型</th>
+          <th>商品名称</th>
+          <th>平台收益比例</th>
+          <th>门店收益比例</th>
+          <th>推广运营收益比例</th>
+          <th>省级收益比例</th>
+          <th>城市收益比例</th>
+          <th>县级收益比例</th>
+          <th>小区收益比例</th>
+          <th>状态</th>
+          <th>创建时间</th>
+          <th class="fixed-right">操作</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr>
+          <td class="fixed-left">广州天河总店</td>
+          <td>零售店铺订单</td>
+          <td>酒水饮料</td>
+          <td>农夫山泉 550ml</td>
+          <td>15%</td><td>30%</td><td>12%</td><td>8%</td><td>10%</td><td>15%</td><td>10%</td>
+          <td><span class="status">启用中</span></td>
+          <td>2026-06-06 10:20:35</td>
+          <td class="fixed-right"><span class="action-btn">编辑</span><span class="action-btn" onclick="deleteRow(this)">删除</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <div class="pagination-info">共 32 条数据</div>
+    <div class="pagination-pages">
+      <button class="page-btn">上一页</button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">下一页</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增分佣规则弹窗 -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">新增分佣规则</div>
+      <div class="close-btn" onclick="closeModal()">×</div>
+    </div>
+
+    <div class="form-container">
+      <!-- 基础信息 -->
+      <div class="form-item form-full">
+        <label>门店名称</label>
+        <input type="text" id="shopName" placeholder="输入关键词搜索门店" oninput="searchShop()" onclick="searchShop()">
+        <div class="search-dropdown" id="shopDropdown"></div>
+      </div>
+      <div class="form-item">
+        <label>省份</label>
+        <input type="text" id="province" placeholder="搜索省份" oninput="searchProvince()" onclick="searchProvince()">
+        <div class="search-dropdown" id="provinceDropdown"></div>
+      </div>
+      <div class="form-item">
+        <label>城市</label>
+        <input type="text" id="city" placeholder="搜索城市" oninput="searchCity()" onclick="searchCity()">
+        <div class="search-dropdown" id="cityDropdown"></div>
+      </div>
+
+      <!-- 分佣类型 -->
+      <div class="form-item form-full">
+        <label>分佣类型</label>
+        <select id="commissionType" onchange="changeCommissionType()">
+          <option value="order">订单类型</option>
+          <option value="category">商品类型</option>
+          <option value="goods">单个商品</option>
+        </select>
+      </div>
+
+      <!-- 动态选项 -->
+      <div class="form-item form-full" id="dynamicSelectWrap">
+        <div id="orderSelect">
+          <label>选择订单</label>
+          <select id="orderSelectVal">
+            <option>零售店铺订单</option>
+            <option>共享池订单</option>
+            <option>送水订单</option>
+            <option>次日达订单</option>
+          </select>
+        </div>
+        <div id="categorySelect" style="display:none;">
+          <label>选择商品分类</label>
+          <select id="categorySelectVal">
+            <option>酒水饮料</option>
+            <option>粮油副食</option>
+            <option>日用百货</option>
+            <option>生鲜水果</option>
+          </select>
+        </div>
+        <div id="goodsSelect" style="display:none;">
+          <label>选择商品（支持搜索/多选）</label>
+          <div class="form-item">
+            <input type="text" id="goodsSearch" placeholder="输入商品名称" oninput="searchGoods()" onclick="searchGoods()">
+            <div class="search-dropdown" id="goodsDropdown"></div>
+          </div>
+          <div class="tag-wrap" id="goodsTagWrap"></div>
+        </div>
+      </div>
+
+      <!-- 分佣角色 -->
+      <div class="form-item form-full">
+        <div class="role-box">
+          <div class="role-head">
+            <button class="add-role-btn" onclick="addRoleRow()">+ 添加分佣角色</button>
+          </div>
+          <div id="roleBox">
+            <div class="role-item-row">
+              <div class="form-item">
+                <label>角色名称</label>
+                <input type="text" value="平台" class="role-name" readonly>
+              </div>
+              <div class="form-item">
+                <label>分佣比例(%)</label>
+                <input type="number" class="role-rate" placeholder="0">
+              </div>
+              <div class="del-role" style="visibility:hidden;">删除</div>
+            </div>
+            <div class="role-item-row">
+              <div class="form-item">
+                <label>角色名称</label>
+                <input type="text" value="门店" class="role-name" readonly>
+              </div>
+              <div class="form-item">
+                <label>分佣比例(%)</label>
+                <input type="number" class="role-rate" placeholder="0">
+              </div>
+              <div class="del-role" style="visibility:hidden;">删除</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 状态 移到最后 -->
+      <div class="form-item form-full">
+        <label>规则状态</label>
+        <select id="status">
+          <option>启用</option>
+          <option>禁用</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveRule()">保存规则</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const shopList = ["广州天河总店","广州越秀分店","广州白云店","深圳南山分店","深圳福田店","深圳宝安店","杭州西湖门店","杭州滨江店","杭州余杭店","北京朝阳店","上海浦东店","成都锦门店"];
+  const provinceList = ["广东省","浙江省","江苏省","山东省","北京市","上海市","四川省","湖南省"];
+  const cityList = ["广州市","深圳市","杭州市","南京市","济南市","北京市","上海市","成都市","长沙市","佛山市","东莞市","宁波市","苏州市","青岛市","重庆市","武汉市"];
+  const orderList = ["零售店铺订单","共享池订单","送水订单","次日达订单"];
+  const categoryList = ["酒水饮料","粮油副食","日用百货","生鲜水果"];
+  const goodsList = ["农夫山泉 550ml","iPhone 16 Pro","维达抽纸","怡宝桶装水","可口可乐","五粮液"];
+  let selectedGoods = [];
+
+  // 搜索
+  function searchShop() {
+    const key = document.getElementById('shopName').value.toLowerCase();
+    renderDropdown(document.getElementById('shopDropdown'), shopList.filter(i=>i.includes(key)), 'shop');
+  }
+  function searchProvince() {
+    const key = document.getElementById('province').value.toLowerCase();
+    renderDropdown(document.getElementById('provinceDropdown'), provinceList.filter(i=>i.includes(key)), 'province');
+  }
+  function searchCity() {
+    const key = document.getElementById('city').value.toLowerCase();
+    renderDropdown(document.getElementById('cityDropdown'), cityList.filter(i=>i.includes(key)), 'city');
+  }
+  function searchGoods() {
+    const key = document.getElementById('goodsSearch').value.toLowerCase();
+    renderDropdown(document.getElementById('goodsDropdown'), goodsList.filter(i=>i.includes(key)), 'goods');
+  }
+  function renderDropdown(drop, list, type) {
+    if(!list.length) drop.innerHTML = '<div class="dropdown-empty">暂无匹配</div>';
+    else drop.innerHTML = list.map(i=>`<div class="dropdown-item" onclick="selectItem('${type}','${i}')">${i}</div>`).join('');
+    drop.style.display = 'block';
+  }
+  function selectItem(type, val) {
+    if(type==='shop')document.getElementById('shopName').value=val;
+    if(type==='province')document.getElementById('province').value=val;
+    if(type==='city')document.getElementById('city').value=val;
+    if(type==='goods'){if(!selectedGoods.includes(val))selectedGoods.push(val);renderGoodsTag();document.getElementById('goodsSearch').value='';}
+    document.querySelectorAll('.search-dropdown').forEach(e=>e.style.display='none');
+  }
+  function renderGoodsTag(){
+    document.getElementById('goodsTagWrap').innerHTML = selectedGoods.map(i=>`<div class="tag-item">${i}<span class="tag-close" onclick="removeGoodsTag('${i}')">×</span></div>`).join('');
+  }
+  function removeGoodsTag(val){selectedGoods=selectedGoods.filter(i=>i!==val);renderGoodsTag();}
+
+  // 切换分佣类型
+  function changeCommissionType(){
+    const t = document.getElementById('commissionType').value;
+    document.getElementById('orderSelect').style.display='none';
+    document.getElementById('categorySelect').style.display='none';
+    document.getElementById('goodsSelect').style.display='none';
+    selectedGoods=[];document.getElementById('goodsTagWrap').innerHTML='';
+    if(t==='order')document.getElementById('orderSelect').style.display='block';
+    if(t==='category')document.getElementById('categorySelect').style.display='block';
+    if(t==='goods')document.getElementById('goodsSelect').style.display='block';
+  }
+
+  // 分佣角色
+  function addRoleRow(){
+    const row = document.createElement('div');
+    row.className='role-item-row';
+    row.innerHTML=`
+      <div class="form-item"><label>角色名称</label><input type="text" class="role-name" placeholder="请输入角色"></div>
+      <div class="form-item"><label>分佣比例(%)</label><input type="number" class="role-rate" placeholder="0"></div>
+      <div class="del-role" onclick="delRoleRow(this)">删除</div>
+    `;
+    document.getElementById('roleBox').appendChild(row);
+  }
+  function delRoleRow(el){el.closest('.role-item-row').remove();}
+
+  // 弹窗
+  function openModal(){
+    document.getElementById('modalMask').style.display='flex';
+    document.getElementById('commissionType').value='order';
+    changeCommissionType();
+  }
+  function closeModal(){
+    document.getElementById('modalMask').style.display='none';
+    document.querySelectorAll('.search-dropdown').forEach(e=>e.style.display='none');
+  }
+
+  // 保存
+  function saveRule(){
+    const shopName = document.getElementById('shopName').value||'未知门店';
+    const province = document.getElementById('province').value||'';
+    const city = document.getElementById('city').value||'';
+    const commType = document.getElementById('commissionType').value;
+    const status = document.getElementById('status').value;
+
+    let orderText='-',categoryText='-',goodsText='-';
+    if(commType==='order')orderText=document.getElementById('orderSelectVal').value;
+    if(commType==='category')categoryText=document.getElementById('categorySelectVal').value;
+    if(commType==='goods')goodsText=selectedGoods.join('、')||'-';
+
+    let platRate=0,shopRate=0,operRate=0,provRate=0,cityRate=0,countyRate=0,commRate=0;
+    document.querySelectorAll('#roleBox .role-item-row').forEach(row=>{
+      const name=row.querySelector('.role-name').value;
+      const rate=row.querySelector('.role-rate').value||0;
+      switch(name){
+        case'平台':platRate=rate;break;case'门店':shopRate=rate;break;case'推广运营':operRate=rate;break;
+        case'省级':provRate=rate;break;case'城市':cityRate=rate;break;case'县级':countyRate=rate;break;case'小区':commRate=rate;break;
+      }
+    });
+
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="fixed-left">${shopName}</td>
+      <td>${orderText}</td><td>${categoryText}</td><td>${goodsText}</td>
+      <td>${platRate}%</td><td>${shopRate}%</td><td>${operRate}%</td><td>${provRate}%</td><td>${cityRate}%</td><td>${countyRate}%</td><td>${commRate}%</td>
+      <td><span class="status${status==='禁用'?' disabled':''}">${status==='启用'?'启用中':'已禁用'}</span></td>
+      <td>${new Date().toLocaleString()}</td>
+      <td class="fixed-right"><span class="action-btn">编辑</span><span class="action-btn" onclick="deleteRow(this)">删除</span></td>
+    `;
+    document.getElementById('tableBody').appendChild(tr);
+    closeModal();
+  }
+
+  function deleteRow(btn){btn.closest('tr').remove();}
+  document.getElementById('modalMask').onclick=e=>{if(e.target===e.currentTarget)closeModal()};
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#shopName,#shopDropdown'))document.getElementById('shopDropdown').style.display='none';
+    if(!e.target.closest('#province,#provinceDropdown'))document.getElementById('provinceDropdown').style.display='none';
+    if(!e.target.closest('#city,#cityDropdown'))document.getElementById('cityDropdown').style.display='none';
+    if(!e.target.closest('#goodsSearch,#goodsDropdown'))document.getElementById('goodsDropdown').style.display='none';
+  });
+</script>
+</body>
+</html>
